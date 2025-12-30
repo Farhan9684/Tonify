@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+{% load static %}
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tonify - AI Art Studio</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ea2a33",
+                        "primary-hover": "#c9252d",
+                        "background-light": "#e5e5e5",
+                        "background-dark": "#211111",
+                        "surface-light": "#f0f0f0",
+                        "surface-dark": "#2d2424",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    animation: {
+                        scroll: 'scroll 30s linear infinite',
+                    },
+                    keyframes: {
+                        scroll: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-[#181111] dark:text-white font-display min-h-screen flex flex-col transition-colors duration-200">
+
+<header class="sticky top-0 z-50 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-[#e0e0e0] dark:border-gray-800 px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between relative">
+        
+        <a href="#" class="flex items-center gap-2 z-10">
+            <div class="size-8 text-primary">
+                <svg class="text-primary w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M24 18.4228L42 11.475V34.3663C42 34.7796 41.7457 35.1504 41.3601 35.2992L24 42V18.4228Z" fill="currentColor" fill-rule="evenodd"></path>
+                    <path clip-rule="evenodd" d="M24 8.18819L33.4123 11.574L24 15.2071L14.5877 11.574L24 8.18819ZM9 15.8487L21 20.4805V37.6263L9 32.9945V15.8487ZM27 37.6263V20.4805L39 15.8487V32.9945L27 37.6263ZM25.354 2.29885C24.4788 1.98402 23.5212 1.98402 22.646 2.29885L4.98454 8.65208C3.7939 9.08038 3 10.2097 3 11.475V34.3663C3 36.0196 4.01719 37.5026 5.55962 38.098L22.9197 44.7987C23.6149 45.0671 24.3851 45.0671 25.0803 44.7987L42.4404 38.098C43.9828 37.5026 45 36.0196 45 34.3663V11.475C45 10.2097 44.2061 9.08038 43.0155 8.65208L25.354 2.29885Z" fill="currentColor" fill-rule="evenodd"></path>
+                </svg>
+            </div>
+            <span class="text-2xl font-bold tracking-tight">Tonify</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <a href="#about" class="text-sm font-semibold text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary transition-colors">About</a>
+            <a href="#styles" class="text-sm font-semibold text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary transition-colors">Styles</a>
+            <a href="#how-it-works" class="text-sm font-semibold text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary transition-colors">How it Works</a>
+            <a href="#pricing" class="text-sm font-semibold text-gray-500 hover:text-primary dark:text-gray-400 dark:hover:text-primary transition-colors">Pricing</a>
+        </nav>
+
+        <div class="flex items-center gap-4 z-10">
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors" title="Toggle Dark Mode">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+            
+            {% if user.is_authenticated %}
+                <a href="{% url 'home' %}" class="bg-primary hover:bg-primary-hover text-white px-5 py-2 rounded-lg font-bold transition shadow-md">Go to App</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="hidden sm:block font-bold hover:text-primary">Log In</a>
+                <a href="{% url 'signup' %}" class="bg-primary hover:bg-primary-hover text-white px-5 py-2 rounded-lg font-bold transition shadow-md">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow flex flex-col items-center justify-center w-full">
+
+    <section class="w-full py-24 px-6 text-center relative overflow-hidden flex flex-col items-center justify-center">
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-tight">
+                Turn your photos into <br>
+                <span class="text-primary">Digital Masterpieces</span>
+            </h1>
+            <p class="text-xl text-gray-600 dark:text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Transform ordinary images into 3D Disney characters, Anime art, and Sketches using our advanced AI engine powered by Stable Diffusion.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="{% url 'signup' %}" class="bg-primary hover:bg-primary-hover text-white text-lg px-8 py-3.5 rounded-xl font-bold shadow-lg shadow-primary/30 transition hover:-translate-y-1">Start Creating Free</a>
+                <a href="#styles" class="bg-surface-light dark:bg-surface-dark border border-gray-300 dark:border-gray-700 text-gray-900 dark:text-white text-lg px-8 py-3.5 rounded-xl font-bold hover:bg-gray-200 dark:hover:bg-gray-700 transition">View Gallery</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="styles" class="w-full py-12 border-y border-gray-300 dark:border-gray-800 bg-surface-light/50 dark:bg-surface-dark/50 flex flex-col items-center">
+        <div class="text-center mb-8">
+            <span class="bg-primary/10 text-primary text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Live Showcase</span>
+        </div>
+        
+        <div class="w-full overflow-hidden relative" style="mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
+            <div class="flex gap-6 w-max animate-scroll hover:[animation-play-state:paused]" id="carouselTrack">
+                
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/3D.jpg' %}" alt="3D Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">3D Disney</div>
+                </div>
+
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/2D.png' %}" alt="2D Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">2D Cartoon</div>
+                </div>
+
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/ghibli.png' %}" alt="Ghibli Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">Studio Ghibli</div>
+                </div>
+
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/comic.jpg' %}" alt="Comic Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">Comic Book</div>
+                </div>
+
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/anime.png' %}" alt="Anime Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">Anime</div>
+                </div>
+
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/oil.jpg' %}" alt="Oil Painting">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">Oil Painting</div>
+                </div>
+
+                <div class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark rounded-xl overflow-hidden border border-gray-300 dark:border-gray-700 shadow-md group cursor-pointer hover:border-primary transition-colors">
+                    <div class="aspect-square relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/b&w.jpeg' %}" alt="Pencil Sketch">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                    </div>
+                    <div class="p-3 text-center text-sm font-bold border-t border-gray-300 dark:border-gray-700">Pencil Sketch</div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="w-full py-24 px-6 flex justify-center">
+        <div class="max-w-7xl w-full bg-surface-light dark:bg-surface-dark rounded-3xl p-8 md:p-12 border border-gray-300 dark:border-gray-700 shadow-lg relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 size-64 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10 grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <div class="size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl">memory</span>
+                        </div>
+                        <h2 class="text-3xl font-black tracking-tight">The Technology</h2>
+                    </div>
+                    
+                    <p class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
+                        Tonify isn't just a simple filter. It is a sophisticated pipeline of state-of-the-art AI models working together to reimagine your reality pixel by pixel.
+                    </p>
+                    <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+                        We leverage <strong>OpenCV</strong> for precision image pre-processing and the generative power of <strong>Stable Diffusion</strong> for artistic creation. To ensure the output looks like you, we utilize <strong>ControlNet</strong> for structure retention, while <strong>AnimeGAN</strong> powers our specialized 2D transformations.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl border border-gray-300 dark:border-gray-700 text-center hover:border-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary text-4xl mb-2">blur_on</span>
+                        <h3 class="font-bold text-lg">Stable Diffusion</h3>
+                        <p class="text-xs text-gray-500 mt-1">Generative Core</p>
+                    </div>
+                    <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl border border-gray-300 dark:border-gray-700 text-center hover:border-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary text-4xl mb-2">settings_accessibility</span>
+                        <h3 class="font-bold text-lg">ControlNet</h3>
+                        <p class="text-xs text-gray-500 mt-1">Pose Retention</p>
+                    </div>
+                    <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl border border-gray-300 dark:border-gray-700 text-center hover:border-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary text-4xl mb-2">face</span>
+                        <h3 class="font-bold text-lg">AnimeGAN</h3>
+                        <p class="text-xs text-gray-500 mt-1">Fast 2D Style</p>
+                    </div>
+                    <div class="bg-background-light dark:bg-background-dark p-6 rounded-2xl border border-gray-300 dark:border-gray-700 text-center hover:border-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary text-4xl mb-2">view_in_ar</span>
+                        <h3 class="font-bold text-lg">OpenCV</h3>
+                        <p class="text-xs text-gray-500 mt-1">Image Processing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="w-full py-16 px-6 max-w-7xl mx-auto text-center flex flex-col items-center">
+        <h2 class="text-3xl font-black mb-16">Art in 3 Simple Steps</h2>
+        <div class="grid md:grid-cols-3 gap-8 w-full">
+            <div class="bg-surface-light dark:bg-surface-dark p-8 rounded-2xl border border-gray-300 dark:border-gray-700 shadow-sm hover:shadow-lg transition-all hover:-translate-y-2">
+                <div class="size-14 bg-primary/10 text-primary rounded-full flex items-center justify-center text-xl font-black mx-auto mb-6">1</div>
+                <h3 class="text-lg font-bold mb-2">Upload Photo</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Drag and drop any JPG or PNG. We support portraits, landscapes, and pets.</p>
+            </div>
+            <div class="bg-surface-light dark:bg-surface-dark p-8 rounded-2xl border border-gray-300 dark:border-gray-700 shadow-sm hover:shadow-lg transition-all hover:-translate-y-2">
+                <div class="size-14 bg-primary/10 text-primary rounded-full flex items-center justify-center text-xl font-black mx-auto mb-6">2</div>
+                <h3 class="text-lg font-bold mb-2">Choose Style</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Select from our AI-powered styles including 3D Disney, Anime, and more.</p>
+            </div>
+            <div class="bg-surface-light dark:bg-surface-dark p-8 rounded-2xl border border-gray-300 dark:border-gray-700 shadow-sm hover:shadow-lg transition-all hover:-translate-y-2">
+                <div class="size-14 bg-primary/10 text-primary rounded-full flex items-center justify-center text-xl font-black mx-auto mb-6">3</div>
+                <h3 class="text-lg font-bold mb-2">Tonify It!</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Our powerful GPUs render your artwork in seconds. Download in HD.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="w-full py-20 px-6 bg-surface-light/50 dark:bg-surface-dark/50 border-t border-gray-300 dark:border-gray-800 flex flex-col items-center">
+        <div class="max-w-5xl w-full">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-black mb-4">Simple Pricing</h2>
+                <p class="text-gray-500 dark:text-gray-400">Start for free, upgrade for power.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-surface-light dark:bg-surface-dark rounded-3xl p-8 border border-gray-300 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all relative overflow-hidden flex flex-col group">
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Monthly Spark</h3>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-5xl font-black tracking-tight">₹10</span>
+                            <span class="text-gray-400 font-medium">/ month</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4 mb-8 flex-grow">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-500">check</span>
+                            <span class="font-medium">15 Credits</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-500">check</span>
+                            <span>Unlock Anime & 3D Styles</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-500">check</span>
+                            <span>Fast Processing</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'checkout' %}?plan=monthly&amount=10" class="w-full py-4 rounded-xl border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-bold hover:border-primary hover:text-primary transition-all text-center">Select Plan</a>
+                </div>
+
+                <div class="bg-surface-light dark:bg-surface-dark rounded-3xl p-8 border-2 border-primary shadow-lg relative overflow-hidden flex flex-col transform md:-translate-y-4">
+                    <div class="absolute top-0 right-0 bg-primary text-white text-xs font-bold px-4 py-1.5 rounded-bl-xl">MOST POPULAR</div>
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold text-primary uppercase tracking-wider mb-2">Creative Quarter</h3>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-5xl font-black tracking-tight">₹30</span>
+                            <span class="text-gray-400 font-medium">/ 3 months</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4 mb-8 flex-grow">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-500">check</span>
+                            <span class="font-bold">50 Credits (Best Value)</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-500">check</span>
+                            <span>All Styles Unlocked</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-green-500">check</span>
+                            <span>Priority 4K Downloads</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'checkout' %}?plan=quarterly&amount=30" class="w-full py-4 rounded-xl bg-primary text-white font-bold hover:bg-primary-hover transition-all shadow-lg shadow-primary/30 text-center flex items-center justify-center gap-2">Get Started</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="border-t border-gray-300 dark:border-gray-800 py-8 bg-surface-light dark:bg-surface-dark">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500 dark:text-gray-400">
+        <p>Created by Farhan Ahmad. All rights reserved.</p>
+        <div class="flex gap-4">
+             <a href="#" class="hover:text-primary transition-colors">Privacy</a>
+             <a href="#" class="hover:text-primary transition-colors">Terms</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Theme Toggle
+    function toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // Carousel Infinite Loop Logic
+    document.addEventListener('DOMContentLoaded', () => {
+        const track = document.getElementById('carouselTrack');
+        if(track) {
+            // Duplicate content for smooth loop
+            track.innerHTML += track.innerHTML;
+        }
+    });
+</script>
+
+</body>
+</html>

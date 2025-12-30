@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+{% load static %}
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tonify - Upgrade</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ea2a33",
+                        "background-light": "#e5e5e5",
+                        "background-dark": "#211111",
+                        "surface-light": "#f0f0f0",
+                        "surface-dark": "#2d2424",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 3px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; }
+
+        /* Header Toggle Group Styling */
+        .header-toggle-group { background-color: #e0e0e0; padding: 4px; border-radius: 8px; display: inline-flex; }
+        .dark .header-toggle-group { background-color: #2d2d2d; }
+        
+        .header-toggle-btn { padding: 6px 16px; border-radius: 6px; font-weight: 600; font-size: 0.875rem; color: #555; transition: all 0.2s; }
+        .dark .header-toggle-btn { color: #a0a0a0; }
+        
+        .header-toggle-btn.active { background-color: white; color: black; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .dark .header-toggle-btn.active { background-color: #3f3f3f; color: #ffffff; box-shadow: none; }
+        
+        .header-toggle-btn:hover { color: #000; }
+        .dark .header-toggle-btn:hover { color: #ffffff; }
+    </style>
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-[#181111] dark:text-white font-display min-h-screen flex flex-col transition-colors duration-200">
+
+<header class="sticky top-0 z-50 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-[#e0e0e0] dark:border-gray-800 px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between relative">
+        
+        <a href="{% url 'home' %}" class="flex items-center gap-2 z-10">
+            <div class="size-8 text-primary">
+                <svg class="text-primary w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M24 18.4228L42 11.475V34.3663C42 34.7796 41.7457 35.1504 41.3601 35.2992L24 42V18.4228Z" fill="currentColor" fill-rule="evenodd"></path>
+                    <path clip-rule="evenodd" d="M24 8.18819L33.4123 11.574L24 15.2071L14.5877 11.574L24 8.18819ZM9 15.8487L21 20.4805V37.6263L9 32.9945V15.8487ZM27 37.6263V20.4805L39 15.8487V32.9945L27 37.6263ZM25.354 2.29885C24.4788 1.98402 23.5212 1.98402 22.646 2.29885L4.98454 8.65208C3.7939 9.08038 3 10.2097 3 11.475V34.3663C3 36.0196 4.01719 37.5026 5.55962 38.098L22.9197 44.7987C23.6149 45.0671 24.3851 45.0671 25.0803 44.7987L42.4404 38.098C43.9828 37.5026 45 36.0196 45 34.3663V11.475C45 10.2097 44.2061 9.08038 43.0155 8.65208L25.354 2.29885Z" fill="currentColor" fill-rule="evenodd"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Tonify</h1>
+        </a>
+
+        <div class="header-toggle-group hidden md:flex">
+            <a href="{% url 'home' %}" class="header-toggle-btn">Create</a>
+            <a href="{% url 'history' %}" class="header-toggle-btn">Gallery</a>
+            <a href="{% url 'logout' %}" class="header-toggle-btn hover:text-red-500">Log Out</a>
+        </div>
+
+        <div class="flex items-center gap-4 z-10">
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors" title="Toggle Dark Mode">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 bg-background-light dark:bg-background-dark px-3 py-1.5 rounded-full border border-gray-300 dark:border-gray-700">
+                <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+                <span class="text-sm font-bold">{{ request.user.credits }} Credits</span>
+            </div>
+            
+            <a href="{% url 'payment' %}" class="hidden sm:flex items-center justify-center gap-2 bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-md shadow-red-500/20">
+                <span class="material-symbols-outlined text-[20px]">add</span>
+                <span>Top Up</span>
+            </a>
+            
+            <a href="{% url 'profile' %}" class="flex items-center gap-2 hover:opacity-80 transition-opacity" title="View Profile">
+                <span class="text-sm font-bold hidden md:block">{{ user.username }}</span>
+                <div class="size-10 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white dark:border-gray-700 shadow-sm relative overflow-hidden">
+                   {% if user.avatar %}
+                       <img src="{{ user.avatar.url }}" class="w-full h-full object-cover">
+                   {% else %}
+                       <span class="material-symbols-outlined text-gray-600">person</span>
+                   {% endif %}
+                </div>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow flex items-center justify-center p-6">
+    <div class="max-w-5xl w-full">
+        
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-black mb-3 tracking-tight">Choose Your Plan</h1>
+            <p class="text-gray-500 dark:text-gray-400">Unlock premium styles and faster processing.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            
+            <div class="bg-surface-light dark:bg-surface-dark rounded-3xl p-8 border border-gray-300 dark:border-gray-700 shadow-sm hover:shadow-xl transition-all relative overflow-hidden flex flex-col group">
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Monthly Spark</h3>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-5xl font-black tracking-tight">₹10</span>
+                        <span class="text-gray-400 font-medium">/ month</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-4 mb-8 flex-grow">
+                    <div class="flex items-center gap-3">
+                        <div class="size-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><span class="material-symbols-outlined text-sm">check</span></div>
+                        <span class="font-medium">15 Credits</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="size-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><span class="material-symbols-outlined text-sm">check</span></div>
+                        <span>Unlock Anime & 3D Styles</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="size-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><span class="material-symbols-outlined text-sm">check</span></div>
+                        <span>Fast Processing</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'checkout' %}?plan=monthly&amount=10" class="w-full py-4 rounded-xl border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-bold hover:border-primary hover:text-primary transition-all text-center">
+                    Select Plan
+                </a>
+            </div>
+
+            <div class="bg-surface-light dark:bg-surface-dark rounded-3xl p-8 border-2 border-primary shadow-lg relative overflow-hidden flex flex-col transform md:-translate-y-4">
+                <div class="absolute top-0 right-0 bg-primary text-white text-xs font-bold px-4 py-1.5 rounded-bl-xl">MOST POPULAR</div>
+                
+                <div class="mb-6">
+                    <h3 class="text-lg font-bold text-primary uppercase tracking-wider mb-2">Creative Quarter</h3>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-5xl font-black tracking-tight">₹30</span>
+                        <span class="text-gray-400 font-medium">/ 3 months</span>
+                    </div>
+                </div>
+                
+                <div class="space-y-4 mb-8 flex-grow">
+                    <div class="flex items-center gap-3">
+                        <div class="size-6 rounded-full bg-primary/10 text-primary flex items-center justify-center"><span class="material-symbols-outlined text-sm">check</span></div>
+                        <span class="font-bold">50 Credits (Best Value)</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="size-6 rounded-full bg-primary/10 text-primary flex items-center justify-center"><span class="material-symbols-outlined text-sm">check</span></div>
+                        <span>All Styles Unlocked</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="size-6 rounded-full bg-primary/10 text-primary flex items-center justify-center"><span class="material-symbols-outlined text-sm">check</span></div>
+                        <span>Priority 4K Downloads</span>
+                    </div>
+                </div>
+
+                <a href="{% url 'checkout' %}?plan=quarterly&amount=30" class="w-full py-4 rounded-xl bg-primary text-white font-bold hover:bg-red-700 transition-all shadow-lg shadow-primary/30 text-center flex items-center justify-center gap-2">
+                    Get Started <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<footer class="mt-auto border-t border-gray-300 dark:border-gray-800 py-8 bg-background-light dark:bg-background-dark">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+        <p>Created by Farhan Ahmad. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    function toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+</script>
+
+</body>
+</html>

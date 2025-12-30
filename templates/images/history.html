@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+{% load static %}
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tonify - Your Gallery</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ea2a33",
+                        "background-light": "#e5e5e5",
+                        "background-dark": "#211111",
+                        "surface-light": "#f0f0f0",
+                        "surface-dark": "#2d2424",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 3px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; }
+
+        /* Header Toggle Group Styling */
+        .header-toggle-group { background-color: #e0e0e0; padding: 4px; border-radius: 8px; display: inline-flex; }
+        .dark .header-toggle-group { background-color: #2d2d2d; }
+        
+        .header-toggle-btn { padding: 6px 16px; border-radius: 6px; font-weight: 600; font-size: 0.875rem; color: #555; transition: all 0.2s; }
+        .dark .header-toggle-btn { color: #a0a0a0; }
+        
+        .header-toggle-btn.active { background-color: white; color: black; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .dark .header-toggle-btn.active { background-color: #3f3f3f; color: #ffffff; box-shadow: none; }
+        
+        .header-toggle-btn:hover { color: #000; }
+        .dark .header-toggle-btn:hover { color: #ffffff; }
+
+        /* Filter Pills */
+        .filter-btn {
+            border: 1px solid #e5e7eb;
+            background-color: white;
+            color: #374151;
+            padding: 8px 20px;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .dark .filter-btn {
+            background-color: #2d2424;
+            border-color: #3f3f46;
+            color: #d4d4d8;
+        }
+        .filter-btn:hover { background-color: #f3f4f6; }
+        .dark .filter-btn:hover { background-color: #3f3f46; }
+        .filter-btn.active { background-color: #18181b; color: white; border-color: #18181b; }
+        .dark .filter-btn.active { background-color: #ffffff; color: black; border-color: #ffffff; }
+    </style>
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-[#181111] dark:text-white font-body min-h-screen flex flex-col transition-colors duration-200">
+
+<header class="sticky top-0 z-50 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-[#e0e0e0] dark:border-gray-800 px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between relative">
+        
+        <a href="{% url 'home' %}" class="flex items-center gap-2 z-10">
+            <div class="size-8 text-primary">
+                <svg class="text-primary w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M24 18.4228L42 11.475V34.3663C42 34.7796 41.7457 35.1504 41.3601 35.2992L24 42V18.4228Z" fill="currentColor" fill-rule="evenodd"></path>
+                    <path clip-rule="evenodd" d="M24 8.18819L33.4123 11.574L24 15.2071L14.5877 11.574L24 8.18819ZM9 15.8487L21 20.4805V37.6263L9 32.9945V15.8487ZM27 37.6263V20.4805L39 15.8487V32.9945L27 37.6263ZM25.354 2.29885C24.4788 1.98402 23.5212 1.98402 22.646 2.29885L4.98454 8.65208C3.7939 9.08038 3 10.2097 3 11.475V34.3663C3 36.0196 4.01719 37.5026 5.55962 38.098L22.9197 44.7987C23.6149 45.0671 24.3851 45.0671 25.0803 44.7987L42.4404 38.098C43.9828 37.5026 45 36.0196 45 34.3663V11.475C45 10.2097 44.2061 9.08038 43.0155 8.65208L25.354 2.29885Z" fill="currentColor" fill-rule="evenodd"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Tonify</h1>
+        </a>
+
+        <div class="header-toggle-group hidden md:flex">
+            <a href="{% url 'home' %}" class="header-toggle-btn">Create</a>
+            <a href="{% url 'history' %}" class="header-toggle-btn active">Gallery</a>
+            <a href="{% url 'logout' %}" class="header-toggle-btn hover:text-red-500">Log Out</a>
+        </div>
+
+        <div class="flex items-center gap-4 z-10">
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors" title="Toggle Dark Mode">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 bg-background-light dark:bg-background-dark px-3 py-1.5 rounded-full border border-gray-300 dark:border-gray-700">
+                <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+                <span class="text-sm font-bold" id="credit-display">{{ credits }} Credits</span>
+            </div>
+            
+            <a href="{% url 'payment' %}" class="hidden sm:flex items-center justify-center gap-2 bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-md shadow-red-500/20">
+                <span class="material-symbols-outlined text-[20px]">add</span>
+                <span>Top Up</span>
+            </a>
+            
+            <a href="{% url 'profile' %}" class="flex items-center gap-2 hover:opacity-80 transition-opacity" title="View Profile">
+                <span class="text-sm font-bold hidden md:block">{{ user.username }}</span>
+                <div class="size-10 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white dark:border-gray-700 shadow-sm relative overflow-hidden">
+                   {% if user.avatar %}
+                       <img src="{{ user.avatar.url }}" class="w-full h-full object-cover">
+                   {% else %}
+                       <span class="material-symbols-outlined text-gray-600">person</span>
+                   {% endif %}
+                </div>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <div class="mb-10">
+        <h1 class="text-3xl md:text-4xl font-black font-display tracking-tight mb-2">Your Gallery</h1>
+        <p class="text-gray-500 dark:text-gray-400 text-lg">
+            View and manage your artistic transformations. Re-download your masterpieces anytime.
+        </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-8" id="filter-container">
+        <button class="filter-btn active" onclick="filterGallery('all', this)">All Styles</button>
+    </div>
+
+    {% if jobs %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        {% for job in jobs %}
+        <div class="gallery-item bg-surface-light dark:bg-surface-dark rounded-2xl overflow-hidden shadow-sm border border-gray-300 dark:border-zinc-800 hover:shadow-lg transition-all duration-300 group" data-style="{{ job.style }}">
+            
+            <div class="relative h-64 w-full flex">
+                <div class="w-1/2 h-full relative overflow-hidden border-r border-white/20">
+                    <img src="{{ job.original_image.url }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Original">
+                    <span class="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-white text-[10px] font-bold px-2 py-1 rounded tracking-wider">ORIGINAL</span>
+                </div>
+                
+                <div class="w-1/2 h-full relative overflow-hidden">
+                    <img src="{{ job.processed_image.url }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Processed">
+                    <span class="absolute top-3 right-3 bg-primary text-white text-[10px] font-bold px-2 py-1 rounded tracking-wider uppercase shadow-sm">
+                        {{ job.style }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="p-5 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-gray-900 dark:text-white mb-1 truncate max-w-[200px]">
+                        {{ job.style|title }} Art #{{ job.id }}
+                    </h3>
+                    <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 font-medium">
+                        <span class="material-symbols-outlined text-[14px]">schedule</span>
+                        <span>{{ job.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+
+                <a href="{{ job.processed_image.url }}" download class="bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md shadow-red-500/20 flex items-center gap-2 transition-transform active:scale-95">
+                    <span class="material-symbols-outlined text-[18px]">download</span>
+                    Download
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% else %}
+    <div class="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-gray-300 dark:border-gray-800 rounded-3xl bg-gray-50/50 dark:bg-zinc-900/50">
+        <div class="size-20 bg-gray-200 dark:bg-zinc-800 rounded-full flex items-center justify-center mb-6 text-gray-400">
+            <span class="material-symbols-outlined text-4xl">collections</span>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">No masterpieces yet</h3>
+        <p class="text-gray-500 max-w-md mx-auto mb-8">Start your creative journey by transforming your first image.</p>
+        <a href="{% url 'home' %}" class="bg-primary hover:bg-red-600 text-white px-8 py-3 rounded-xl font-bold text-lg shadow-lg shadow-primary/25 transition-all">
+            Create New Art
+        </a>
+    </div>
+    {% endif %}
+
+</main>
+
+<footer class="mt-auto border-t border-gray-300 dark:border-gray-800 py-8 bg-background-light dark:bg-background-dark">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+        <p>Created by Farhan Ahmad. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // --- Dark Mode Logic ---
+    function toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // --- Dynamic Filters Logic ---
+    document.addEventListener('DOMContentLoaded', function() {
+        const items = document.querySelectorAll('.gallery-item');
+        const styles = new Set();
+        
+        items.forEach(item => {
+            const style = item.getAttribute('data-style');
+            if (style) styles.add(style);
+        });
+
+        const container = document.getElementById('filter-container');
+        
+        styles.forEach(style => {
+            const label = style.charAt(0).toUpperCase() + style.slice(1);
+            const btn = document.createElement('button');
+            btn.className = 'filter-btn';
+            btn.innerText = label;
+            btn.onclick = function() { filterGallery(style, this); };
+            container.appendChild(btn);
+        });
+    });
+
+    function filterGallery(style, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const items = document.querySelectorAll('.gallery-item');
+        
+        items.forEach(item => {
+            if (style === 'all' || item.getAttribute('data-style') === style) {
+                item.style.display = 'block';
+                item.animate([
+                    { opacity: 0, transform: 'scale(0.95)' },
+                    { opacity: 1, transform: 'scale(1)' }
+                ], { duration: 300, fill: 'forwards' });
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

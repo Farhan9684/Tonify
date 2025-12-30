@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+{% load static %}
+{% load socialaccount %} <html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tonify - Sign Up</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: { "primary": "#ea2a33", "background-light": "#f8f6f6", "background-dark": "#211111", "text-main": "#181111", "text-muted": "#886364" },
+                    fontFamily: { "display": ["Spline Sans", "sans-serif"] },
+                },
+            },
+        }
+    </script>
+    <style type="text/tailwindcss">
+        .glass-panel { @apply bg-white/10 backdrop-blur-md border border-white/20 shadow-xl; }
+        .form-input-transparent { @apply bg-black/20 border-white/20 text-white placeholder-gray-400 focus:bg-black/40 focus:border-primary focus:ring-primary; }
+        @keyframes slideIn { from { transform: translateY(-10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .alert-box { animation: slideIn 0.3s ease-out; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+
+<body class="bg-black font-display text-text-main dark:text-white antialiased h-screen w-screen overflow-hidden">
+
+    <div class="fixed inset-0 z-0">
+        <img alt="Background" class="w-full h-full object-cover" src="https://t3.ftcdn.net/jpg/06/04/60/60/360_F_604606094_6bygrBg1RlL4lvp2R2n3QDwhDUWsHxeO.jpg"/>
+        <div class="absolute inset-0 bg-black/50"></div>
+    </div>
+
+    <div class="absolute inset-0 z-10 w-full h-full overflow-y-auto no-scrollbar">
+        <div class="min-h-full w-full flex items-center justify-center px-4 py-4">
+            
+            <div class="w-full max-w-[420px] glass-panel rounded-2xl p-6 relative">
+                <div class="flex flex-col gap-3">
+                    
+                    <div class="flex flex-col items-center gap-0">
+                        <div class="flex items-center gap-2 text-white">
+                            <div class="size-6 text-primary">
+                                <svg class="text-primary" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M24 18.4228L42 11.475V34.3663C42 34.7796 41.7457 35.1504 41.3601 35.2992L24 42V18.4228Z" fill="currentColor" fill-rule="evenodd"></path><path clip-rule="evenodd" d="M24 8.18819L33.4123 11.574L24 15.2071L14.5877 11.574L24 8.18819ZM9 15.8487L21 20.4805V37.6263L9 32.9945V15.8487ZM27 37.6263V20.4805L39 15.8487V32.9945L27 37.6263ZM25.354 2.29885C24.4788 1.98402 23.5212 1.98402 22.646 2.29885L4.98454 8.65208C3.7939 9.08038 3 10.2097 3 11.475V34.3663C3 36.0196 4.01719 37.5026 5.55962 38.098L22.9197 44.7987C23.6149 45.0671 24.3851 45.0671 25.0803 44.7987L42.4404 38.098C43.9828 37.5026 45 36.0196 45 34.3663V11.475C45 10.2097 44.2061 9.08038 43.0155 8.65208L25.354 2.29885Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                            </div>
+                            <span class="text-xl font-bold">Tonify</span>
+                        </div>
+                        <h1 class="text-white text-base font-semibold mt-1">Create Account</h1>
+                    </div>
+
+                    {% if messages %}
+                    <div class="flex flex-col gap-1">
+                        {% for message in messages %}
+                            <div class="alert-box p-2 rounded text-xs font-semibold border {% if 'error' in message.tags %} bg-red-500/20 border-red-500/40 text-red-100 {% else %} bg-green-500/20 border-green-500/40 text-green-100 {% endif %}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form class="flex flex-col gap-2" method="POST">
+                        {% csrf_token %}
+                        
+                        <div>
+                            <span class="text-gray-300 text-xs font-semibold ml-1">Username</span>
+                            <div class="relative mt-1">
+                                <input name="username" class="form-input form-input-transparent flex w-full rounded-lg h-9 px-4 pl-9 text-sm transition-all" placeholder="Choose username" type="text" required/>
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-symbols-outlined text-[18px]">person</span></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-gray-300 text-xs font-semibold ml-1">Email</span>
+                            <div class="relative mt-1">
+                                <input name="email" class="form-input form-input-transparent flex w-full rounded-lg h-9 px-4 pl-9 text-sm transition-all" placeholder="name@example.com" type="email" required/>
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-symbols-outlined text-[18px]">mail</span></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-gray-300 text-xs font-semibold ml-1">Password</span>
+                            <div class="relative mt-1">
+                                <input name="password" id="pass1" class="form-input form-input-transparent flex w-full rounded-lg h-9 px-4 pl-9 text-sm transition-all" placeholder="Create password" type="password" required/>
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-symbols-outlined text-[18px]">lock</span></div>
+                                <button class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-white cursor-pointer" type="button" onclick="togglePassword('pass1', 'icon1')">
+                                    <span id="icon1" class="material-symbols-outlined text-[18px]">visibility</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-gray-300 text-xs font-semibold ml-1">Confirm Password</span>
+                            <div class="relative mt-1">
+                                <input name="password2" id="pass2" class="form-input form-input-transparent flex w-full rounded-lg h-9 px-4 pl-9 text-sm transition-all" placeholder="Repeat password" type="password" required/>
+                                <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"><span class="material-symbols-outlined text-[18px]">lock_reset</span></div>
+                            </div>
+                        </div>
+
+                        <button class="mt-2 flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary hover:bg-red-700 h-10 px-6 text-white text-sm font-bold transition-all shadow-lg hover:shadow-primary/40 transform hover:-translate-y-0.5" type="submit">Sign Up</button>
+                    </form>
+
+                    <div class="relative flex items-center py-0">
+                        <div class="grow border-t border-white/20"></div><span class="mx-3 shrink-0 text-xs text-gray-400">OR</span><div class="grow border-t border-white/20"></div>
+                    </div>
+
+                    <a href="{% provider_login_url 'google' %}" class="flex w-full items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 h-9 text-white transition hover:bg-white/20 backdrop-blur-sm cursor-pointer no-underline group">
+                        <svg class="size-4 transition-transform group-hover:scale-110" fill="currentColor" viewBox="0 0 24 24"><path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z"></path></svg>
+                        <span class="text-sm font-bold">Google</span>
+                    </a>
+
+                    <div class="text-center text-xs text-gray-300">
+                        Have an account? <a class="font-bold text-primary hover:text-red-400 hover:underline ml-1" href="{% url 'login' %}">Sign In</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const eyeIcon = document.getElementById(iconId);
+            if (passwordInput.type === 'password') { passwordInput.type = 'text'; eyeIcon.textContent = 'visibility_off'; } 
+            else { passwordInput.type = 'password'; eyeIcon.textContent = 'visibility'; }
+        }
+    </script>
+</body>
+</html>

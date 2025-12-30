@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+{% load static %}
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Tonify - AI Art Generator</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans:wght@300;400;500;600;700&family=Noto+Sans:wght@400;500;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ea2a33",
+                        "background-light": "#e5e5e5",
+                        "background-dark": "#211111",
+                        "surface-light": "#f0f0f0",
+                        "surface-dark": "#2d2424",
+                    },
+                    fontFamily: {
+                        "display": ["Spline Sans", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c0c0c0; border-radius: 3px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #ea2a33;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Updated Toggle Group for Dark/Light mode visibility */
+        .header-toggle-group { background-color: #e0e0e0; padding: 4px; border-radius: 8px; display: inline-flex; }
+        .dark .header-toggle-group { background-color: #2d2d2d; }
+        
+        .header-toggle-btn { padding: 6px 16px; border-radius: 6px; font-weight: 600; font-size: 0.875rem; color: #555; transition: all 0.2s; }
+        .dark .header-toggle-btn { color: #a0a0a0; }
+        
+        .header-toggle-btn.active { background-color: white; color: black; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .dark .header-toggle-btn.active { background-color: #3f3f3f; color: #ffffff; box-shadow: none; }
+        
+        .header-toggle-btn:hover { color: #000; }
+        .dark .header-toggle-btn:hover { color: #ffffff; }
+    </style>
+    
+    <script>
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-[#181111] dark:text-white font-display min-h-screen flex flex-col overflow-x-hidden transition-colors duration-200">
+
+<header class="sticky top-0 z-50 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-[#e0e0e0] dark:border-gray-800 px-6 py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between relative">
+        
+        <a href="{% url 'home' %}" class="flex items-center gap-2 z-10">
+            <div class="size-8 text-primary">
+                <svg class="text-primary w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <path clip-rule="evenodd" d="M24 18.4228L42 11.475V34.3663C42 34.7796 41.7457 35.1504 41.3601 35.2992L24 42V18.4228Z" fill="currentColor" fill-rule="evenodd"></path>
+                    <path clip-rule="evenodd" d="M24 8.18819L33.4123 11.574L24 15.2071L14.5877 11.574L24 8.18819ZM9 15.8487L21 20.4805V37.6263L9 32.9945V15.8487ZM27 37.6263V20.4805L39 15.8487V32.9945L27 37.6263ZM25.354 2.29885C24.4788 1.98402 23.5212 1.98402 22.646 2.29885L4.98454 8.65208C3.7939 9.08038 3 10.2097 3 11.475V34.3663C3 36.0196 4.01719 37.5026 5.55962 38.098L22.9197 44.7987C23.6149 45.0671 24.3851 45.0671 25.0803 44.7987L42.4404 38.098C43.9828 37.5026 45 36.0196 45 34.3663V11.475C45 10.2097 44.2061 9.08038 43.0155 8.65208L25.354 2.29885Z" fill="currentColor" fill-rule="evenodd"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight">Tonify</h1>
+        </a>
+
+        <div class="header-toggle-group hidden md:flex">
+            <a href="{% url 'home' %}" class="header-toggle-btn active">Create</a>
+            <a href="{% url 'history' %}" class="header-toggle-btn">Gallery</a>
+            <a href="{% url 'logout' %}" class="header-toggle-btn hover:text-red-500">Log Out</a>
+        </div>
+
+        <div class="flex items-center gap-4 z-10">
+            <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 transition-colors" title="Toggle Dark Mode">
+                <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+            </button>
+
+            <div class="hidden sm:flex items-center gap-2 bg-background-light dark:bg-background-dark px-3 py-1.5 rounded-full border border-gray-300 dark:border-gray-700">
+                <span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+                <span class="text-sm font-bold" id="credit-display">{{ credits }} Credits</span>
+            </div>
+            
+            <a href="{% url 'payment' %}" class="hidden sm:flex items-center justify-center gap-2 bg-primary hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-bold transition-all shadow-md shadow-red-500/20">
+                <span class="material-symbols-outlined text-[20px]">add</span>
+                <span>Top Up</span>
+            </a>
+            
+            <a href="{% url 'profile' %}" class="flex items-center gap-2 hover:opacity-80 transition-opacity" title="View Profile">
+                <span class="text-sm font-bold hidden md:block">{{ user.username }}</span>
+                <div class="size-10 rounded-full bg-gray-300 flex items-center justify-center border-2 border-white dark:border-gray-700 shadow-sm relative overflow-hidden">
+                   {% if user.avatar %}
+                       <img src="{{ user.avatar.url }}" class="w-full h-full object-cover">
+                   {% else %}
+                       <span class="material-symbols-outlined text-gray-600">person</span>
+                   {% endif %}
+                </div>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+    
+    <section class="flex flex-col md:flex-row justify-between items-end gap-6">
+        <div class="flex flex-col gap-2 max-w-2xl">
+            <h2 class="text-4xl md:text-5xl font-black tracking-tight leading-[1.1]">
+                Create your <span class="text-primary">Cartoon Art</span>
+            </h2>
+            <p class="text-gray-600 dark:text-gray-400 text-lg">
+                Transform your photos into art with our AI-powered style engine.
+            </p>
+        </div>
+        
+        <div class="flex items-center gap-4 bg-surface-light dark:bg-surface-dark border border-gray-300 dark:border-gray-700 p-2 pr-6 rounded-xl shadow-sm">
+            <div class="bg-primary/10 p-3 rounded-lg text-primary">
+                <span class="material-symbols-outlined">history_edu</span>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-xs font-medium text-gray-500 uppercase tracking-wide">Status</span>
+                <span class="font-bold">{% if credits > 20 %}Pro Creator{% else %}Starter{% endif %}</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">image</span>
+                    <span id="preview-title">Source Image</span>
+                </h3>
+                <button onclick="resetUpload()" class="text-sm text-gray-500 hover:text-primary underline hidden" id="reset-btn">Clear selection</button>
+            </div>
+
+            <div id="dropzone" class="group relative flex flex-col items-center justify-center w-full h-[500px] border-3 border-dashed border-gray-400 dark:border-gray-700 rounded-2xl bg-surface-light dark:bg-surface-dark hover:bg-gray-100 dark:hover:bg-[#2a2222] hover:border-primary/50 transition-all cursor-pointer overflow-hidden">
+                
+                <div id="upload-prompt" class="flex flex-col items-center gap-4 text-center p-8 transition-transform group-hover:scale-105 duration-300 pointer-events-none">
+                    <div class="size-20 bg-primary/10 rounded-full flex items-center justify-center text-primary mb-2">
+                        <span class="material-symbols-outlined text-4xl">cloud_upload</span>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-xl font-bold">Upload an Image</p>
+                        <p class="text-gray-600 dark:text-gray-400 text-sm max-w-xs mx-auto">
+                            Drag & drop your JPG or PNG here, or click to browse files.
+                        </p>
+                    </div>
+                    <div class="mt-4 px-6 py-2.5 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg font-semibold shadow-sm text-sm group-hover:border-primary group-hover:text-primary transition-colors">
+                        Select from Computer
+                    </div>
+                </div>
+
+                <img id="image-preview" class="absolute inset-0 w-full h-full object-contain hidden bg-black/5" />
+                
+                <div id="result-view" class="absolute inset-0 w-full h-full hidden flex flex-row">
+                    <div class="w-1/2 h-full border-r border-gray-300 dark:border-gray-700 relative">
+                        <div class="absolute top-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded">Original</div>
+                        <img id="result-original" class="w-full h-full object-contain bg-black/5">
+                    </div>
+                    <div class="w-1/2 h-full relative">
+                         <div class="absolute top-2 right-2 bg-primary text-white text-xs px-2 py-1 rounded shadow">Result</div>
+                        <img id="result-processed" class="w-full h-full object-contain bg-black/5">
+                    </div>
+                </div>
+
+                <input id="file-input" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" type="file" accept="image/*"/>
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col h-full">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">palette</span>
+                    Select Style
+                </h3>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-6 overflow-y-auto max-h-[420px] pr-2 custom-scrollbar">
+                
+                <div onclick="selectStyle('3d', 1)" id="style-3d" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if '3d' not in available_styles %}opacity-50 grayscale cursor-not-allowed{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/3D.jpg' %}" alt="3D Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                         {% if '3d' not in available_styles %}
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/10">
+                            <span class="bg-black/70 text-white text-[10px] px-2 py-1 rounded">Unavailable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">3D Disney</div>
+                </div>
+
+                <div onclick="selectStyle('2d', 1)" id="style-2d" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if '2d' not in available_styles %}opacity-50 grayscale cursor-not-allowed{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/2D.png' %}" alt="2D Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                        {% if '2d' not in available_styles %}
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/10">
+                            <span class="bg-black/70 text-white text-[10px] px-2 py-1 rounded">Unavailable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">2D Cartoon</div>
+                </div>
+
+                <div onclick="selectStyle('comic', 1)" id="style-comic" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if 'comic' not in available_styles %}opacity-50 grayscale cursor-not-allowed{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/comic.jpg' %}" alt="Comic Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                        {% if 'comic' not in available_styles %}
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/10">
+                            <span class="bg-black/70 text-white text-[10px] px-2 py-1 rounded">Unavailable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">Comic</div>
+                </div>
+
+                <div onclick="selectStyle('anime', 1)" id="style-anime" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if 'anime' not in available_styles %}opacity-50 grayscale cursor-not-allowed{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                         <img class="w-full h-full object-cover" src="{% static 'img/anime.png' %}" alt="Anime Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                         {% if 'anime' not in available_styles %}
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/10">
+                            <span class="bg-black/70 text-white text-[10px] px-2 py-1 rounded">Unavailable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">Anime</div>
+                </div>
+
+                <div onclick="selectStyle('ghibli', 1)" id="style-ghibli" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if 'ghibli' not in available_styles %}opacity-50 grayscale cursor-not-allowed{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                         <img class="w-full h-full object-cover" src="{% static 'img/ghibli.png' %}" alt="Ghibli Style">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded backdrop-blur-md border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                         {% if 'ghibli' not in available_styles %}
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/10">
+                            <span class="bg-black/70 text-white text-[10px] px-2 py-1 rounded">Unavailable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">Studio Ghibli</div>
+                </div>
+
+                <div onclick="selectStyle('painting', 1)" id="style-painting" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if 'painting' not in available_styles %}opacity-50 pointer-events-none{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                         <img class="w-full h-full object-cover" src="{% static 'img/oil.jpg' %}" alt="Oil Painting">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">Oil Painting</div>
+                </div>
+
+                <div onclick="selectStyle('pencil', 1)" id="style-pencil" class="style-card cursor-pointer relative group rounded-xl overflow-hidden border-2 border-transparent hover:border-gray-400 transition-all {% if 'pencil' not in available_styles %}opacity-50 pointer-events-none{% endif %}">
+                    <div class="aspect-square bg-gray-300 relative">
+                        <img class="w-full h-full object-cover" src="{% static 'img/b&w.jpeg' %}" alt="Pencil Sketch">
+                        <span class="absolute top-2 right-2 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded shadow-sm border border-white/20">1 CREDIT</span>
+                        <div class="check-icon absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity">
+                            <span class="material-symbols-outlined text-white text-3xl">check_circle</span>
+                        </div>
+                    </div>
+                    <div class="bg-surface-light dark:bg-surface-dark p-2 text-center text-sm font-medium border-t border-gray-300 dark:border-gray-700">Sketch</div>
+                </div>
+
+            </div>
+
+            <div id="error-box" class="hidden mb-4 p-3 bg-red-100 border border-red-300 text-red-700 rounded text-sm"></div>
+
+            <div class="mt-auto bg-surface-light dark:bg-surface-dark p-5 rounded-xl border border-gray-300 dark:border-gray-700 shadow-sm">
+                <div class="flex justify-between items-center mb-4 text-sm">
+                    <span class="text-gray-500">Cost</span>
+                    <div class="flex items-center gap-1 font-bold" id="cost-indicator">
+                        <span class="material-symbols-outlined text-gray-400 text-base">bolt</span>
+                        <span class="text-gray-400">-</span>
+                    </div>
+                </div>
+                <button id="process-btn" onclick="processImage()" disabled
+                    class="w-full py-3.5 bg-gray-400 text-gray-700 rounded-lg font-bold text-lg transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed">
+                    <span class="material-symbols-outlined" id="btn-icon">auto_awesome</span>
+                    <span id="btn-text">Select Image & Style</span>
+                    <div class="loader hidden" id="btn-loader"></div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="pt-8 border-t border-gray-300 dark:border-gray-800">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold tracking-tight">Recent Creations</h2>
+            <a href="{% url 'history' %}" class="text-sm font-medium text-primary hover:text-red-600 flex items-center gap-1">
+                View All
+                <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+        </div>
+        
+        {% if recent_jobs %}
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {% for job in recent_jobs|slice:":4" %}
+            <div class="group relative rounded-xl overflow-hidden bg-surface-light dark:bg-surface-dark border border-gray-300 dark:border-gray-700 shadow-sm hover:shadow-md transition-all">
+                <div class="relative aspect-[4/5] overflow-hidden bg-gray-200 dark:bg-gray-800">
+                    <img loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                         src="{{ job.processed_image.url }}" 
+                         alt="AI Generated {{ job.style }} art"/>
+                    
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-3">
+                        <a href="{{ job.processed_image.url }}" download 
+                           class="w-full bg-white text-black py-1.5 rounded-lg font-bold text-xs hover:bg-gray-100 text-center flex items-center justify-center gap-1">
+                            Download
+                        </a>
+                    </div>
+                    
+                    <div class="absolute top-2 right-2 bg-black/60 backdrop-blur-sm text-white text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide border border-white/10">
+                        {{ job.style }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8 bg-surface-light dark:bg-surface-dark rounded-xl border border-dashed border-gray-400 dark:border-gray-700">
+            <div class="size-12 bg-gray-200 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-3 text-gray-500">
+                <span class="material-symbols-outlined text-2xl">image</span>
+            </div>
+            <h3 class="text-md font-bold text-gray-700 dark:text-gray-300">No creations yet</h3>
+            <p class="text-gray-500 text-xs mt-1">Upload an image above to create your first masterpiece!</p>
+        </div>
+        {% endif %}
+    </section>
+
+</main>
+
+<footer class="mt-auto border-t border-gray-300 dark:border-gray-800 py-8 bg-background-light dark:bg-background-dark">
+    <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
+        <p>Created by Farhan Ahmad. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    let selectedFile = null;
+    let selectedStyle = null;
+
+    // Dark Mode Toggle
+    function toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains('dark')) {
+            html.classList.remove('dark');
+            localStorage.setItem('theme', 'light');
+        } else {
+            html.classList.add('dark');
+            localStorage.setItem('theme', 'dark');
+        }
+    }
+
+    // Upload & Preview
+    document.getElementById('file-input').addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            selectedFile = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('image-preview').src = e.target.result;
+                document.getElementById('image-preview').classList.remove('hidden');
+                document.getElementById('upload-prompt').classList.add('hidden');
+                document.getElementById('reset-btn').classList.remove('hidden');
+                document.getElementById('result-view').classList.add('hidden');
+            }
+            reader.readAsDataURL(selectedFile);
+            updateButtonState();
+        }
+    });
+
+    function resetUpload() {
+        selectedFile = null;
+        document.getElementById('file-input').value = '';
+        document.getElementById('image-preview').src = '';
+        document.getElementById('image-preview').classList.add('hidden');
+        document.getElementById('upload-prompt').classList.remove('hidden');
+        document.getElementById('reset-btn').classList.add('hidden');
+        document.getElementById('result-view').classList.add('hidden');
+        updateButtonState();
+    }
+
+    // Style Selection Logic
+    function selectStyle(styleName, cost) {
+        selectedStyle = styleName;
+        
+        // Visual selection
+        document.querySelectorAll('.style-card').forEach(card => {
+            card.classList.remove('border-primary', 'ring-2', 'ring-primary/20');
+            card.querySelector('.check-icon').classList.remove('opacity-100');
+            card.querySelector('.check-icon').classList.add('opacity-0');
+        });
+        
+        const activeCard = document.getElementById('style-' + styleName);
+        if (activeCard.classList.contains('pointer-events-none')) return;
+
+        activeCard.classList.add('border-primary', 'ring-2', 'ring-primary/20');
+        activeCard.querySelector('.check-icon').classList.remove('opacity-0');
+        activeCard.querySelector('.check-icon').classList.add('opacity-100');
+
+        // Update cost text
+        const costDiv = document.getElementById('cost-indicator');
+        if (cost === 0) {
+            costDiv.innerHTML = '<span class="text-green-600">FREE</span>';
+        } else {
+            costDiv.innerHTML = '<span class="material-symbols-outlined text-primary text-base">bolt</span><span class="text-primary">1 Credit</span>';
+        }
+        
+        updateButtonState();
+    }
+
+    function updateButtonState() {
+        const btn = document.getElementById('process-btn');
+        if (selectedFile && selectedStyle) {
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-400', 'text-gray-700');
+            btn.classList.add('bg-primary', 'hover:bg-red-600', 'text-white', 'shadow-lg');
+            document.getElementById('btn-text').innerText = "Tonify It!";
+        } else {
+            btn.disabled = true;
+            btn.classList.add('bg-gray-400', 'text-gray-700');
+            btn.classList.remove('bg-primary', 'hover:bg-red-600', 'text-white', 'shadow-lg');
+        }
+    }
+
+    // AJAX Processing
+    async function processImage() {
+        if (!selectedFile || !selectedStyle) return;
+        const btn = document.getElementById('process-btn');
+        const loader = document.getElementById('btn-loader');
+        const btnIcon = document.getElementById('btn-icon');
+        const errorBox = document.getElementById('error-box');
+
+        btn.disabled = true;
+        document.getElementById('btn-text').innerText = "Processing...";
+        loader.classList.remove('hidden');
+        btnIcon.classList.add('hidden');
+        errorBox.classList.add('hidden');
+
+        const formData = new FormData();
+        formData.append('image', selectedFile);
+        formData.append('style', selectedStyle);
+
+        try {
+            const response = await fetch('/process_image/', { method: 'POST', body: formData });
+            const data = await response.json();
+            if (response.ok && data.success) {
+                document.getElementById('image-preview').classList.add('hidden');
+                document.getElementById('result-view').classList.remove('hidden');
+                document.getElementById('result-original').src = data.original;
+                document.getElementById('result-processed').src = data.processed;
+                
+                const creditDisplay = document.getElementById('credit-display');
+                if (!creditDisplay.innerText.includes('Unlimited')) {
+                    creditDisplay.innerText = data.remaining + " Credits";
+                }
+                document.getElementById('btn-text').innerText = "Done!";
+                document.getElementById('preview-title').innerText = "Transformation Complete";
+            } else {
+                throw new Error(data.error || 'Something went wrong');
+            }
+        } catch (error) {
+            errorBox.innerText = error.message;
+            errorBox.classList.remove('hidden');
+            document.getElementById('btn-text').innerText = "Try Again";
+        } finally {
+            btn.disabled = false;
+            loader.classList.add('hidden');
+            btnIcon.classList.remove('hidden');
+        }
+    }
+</script>
+
+</body>
+</html>
