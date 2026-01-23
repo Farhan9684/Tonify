@@ -1,6 +1,6 @@
 # Tonify: AI-Based Image Transformation Tool for Cartoon Effect Generation
 
-**Project developed during the Infosys Spring Internship.**
+**Project developed during the Infosys Springboard Internship.**
 
 **Tonify** is a powerful AI application that transforms standard photos into stunning cartoon and anime-style artwork. By leveraging **Stable Diffusion**, **ControlNet**, **AnimeGAN2**, and **OpenCV**, it delivers professional-grade artistic transformations directly in your browser.
 
