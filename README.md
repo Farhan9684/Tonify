@@ -1,58 +1,111 @@
-# 🎨 Tonify: AI-Based Image Transformation Tool for Cartoon Effect Generation
+# Tonify: AI-Based Image Transformation Tool for Cartoon Effect Generation
 
-Transform your photos into stunning cartoon-style images using AI! Tonify uses Stable Diffusion, ControlNet, and AnimeGAN2 to create professional artistic transformations.
+**Project developed during the Infosys Spring Internship.**
 
-![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
-![Django](https://img.shields.io/badge/django-5.1-green.svg)
+**Tonify** is a powerful AI application that transforms standard photos into stunning cartoon and anime-style artwork. By leveraging **Stable Diffusion**, **ControlNet**, **AnimeGAN2**, and **OpenCV**, it delivers professional-grade artistic transformations directly in your browser.
+
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![Django](https://img.shields.io/badge/Django-5.0+-green.svg)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)
+![Colab](https://img.shields.io/badge/Google_Colab-Ready-orange.svg)
 
-## ✨ Features
+---
 
-- **6 Artistic Styles**: Painting, Pencil Sketch, 3D Disney, 2D Anime, Ghibli, and Comic
-- **User Authentication**: Login, registration, and profile management
-- **Credit System**: Free tier (4 images) + Premium unlimited access
-- **Processing History**: Track and download all your generated images
-- **Responsive Design**: Modern interface with drag-and-drop upload
+## ✨ Key Features
 
-## 🎯 Available Styles
+- **7 Unique Artistic Styles:** Painting, Pencil Sketch, 3D Disney, 2D, Anime, Ghibli, and Comic Art.
+- **User Authentication:** Secure login, registration, and user profile management.
+- **Credit System:** Free tier (4 images) + Premium options for unlimited access.
+- **Processing History:** Automatically saves your generation history; view and download past images anytime.
+- **Responsive Design:** Modern, user-friendly interface with drag-and-drop image upload.
+- **Admin Panel:** Full control over users and data via Django Admin.
+
+---
+
+## 🎯 Available Styles & Performance
 
 | Style | Technology | Processing Time |
-|-------|-----------|-----------------|
-| 🎨 **Painting** | OpenCV | 2-5 seconds |
-| ✏️ **Pencil Sketch** | OpenCV | 2-5 seconds |
-| 🌟 **3D Disney** | SD 1.5 + ControlNet-Depth | 30-120 seconds (GPU) |
-| 📱 **2D** | SD 1.5 + ControlNet-Canny | 30-120 seconds (GPU) |
-| 🎨 **Anime** | SD 1.5 + ControlNet-Canny | 30-120 seconds (GPU) |
-| 👾 **Ghibli Style** | Ghibli-Diffusion | 30-120 seconds (GPU) |
-| 💭 **Comic Art** | AnimeGAN2 | 15-40 seconds |
+| :--- | :--- | :--- |
+| 🎨 **Painting** | OpenCV | 2–5 seconds |
+| ✏️ **Pencil Sketch** | OpenCV | 2–5 seconds |
+| 🌟 **3D Disney** | Stable Diffusion 1.5 + ControlNet-Depth | 30–120 seconds (GPU) |
+| 📱 **2D** | Stable Diffusion 1.5 + ControlNet-Canny | 30–120 seconds (GPU) |
+| 🎨 **Anime** | Stable Diffusion 1.5 + ControlNet-Canny | 30–120 seconds (GPU) |
+| 👾 **Ghibli Style** | Ghibli-Diffusion | 30–120 seconds (GPU) |
+| 💭 **Comic Art** | AnimeGAN2 | 15–40 seconds |
 
-## 🚀 Quick Start (Google Colab)
+---
 
-### Run this command beore running the project
-1. python manage.py makemigrations
-2. python manage.py migrate
+## 🔑 Prerequisites: API Tokens (Required)
 
-### Create a super user by this command
+To run this project without errors, you must generate two tokens **before starting**.
 
-python manage.py createsuperuser
+### 1. Hugging Face Token (For downloading AI models)
+1. Create an account or log in at [Hugging Face](https://huggingface.co/).
+2. Navigate to **Settings** → **Access Tokens**.
+3. Click **Create new token**.
+4. Set the type to **Read** (Write access is not needed).
+5. **Copy the token** and save it safely.
 
-Enter Username, Email, Password
-### Step 1: Open in Google Colab
+### 2. ngrok Authtoken (For public URL access)
+1. Sign up for a free account at [ngrok](https://ngrok.com/).
+2. Log in to your **Dashboard**.
+3. Go to **Your Authtoken** on the sidebar.
+4. **Copy your Authtoken**.
 
-1. Open `Milestone_3.ipynb` in Google Colab
-2. Click `Runtime` → `Change runtime type` → Select `T4 GPU` → Save
+---
 
-### Step 2: Run All Cells
+## 🚀 Quick Start Guide (Google Colab)
 
-Simply execute **all cells in order** from top to bottom:
-- Click `Runtime` → `Run all` OR press `Ctrl+F9`
-- The notebook will automatically:
-  - ✅ Install all dependencies (Django, PyTorch, etc.)
-  - ✅ Download AI models (~10GB, 5-10 minutes first time)
-  - ✅ Start Django server
-  - ✅ Expose app via ngrok
+Follow these steps to deploy Tonify on Google Colab's free GPU tier.
 
-### Step 3: Access Your App
+### Step 1: Open in Google Colab & Enable GPU
+1. Upload/Open the `Milestone_3.ipynb` file in Google Colab.
+2. In the top menu, click **Runtime** → **Change runtime type**.
+3. Under **Hardware accelerator**, select **T4 GPU**.
+4. Click **Save**.
 
-After all cells complete, you'll see: the ngrock link of project
+### Step 2: Configure Tokens
+Find the cell in the notebook where environment variables or tokens are set (usually near the top) and paste your tokens:
+
+```python
+# Example of where to paste in the notebook cells:
+from huggingface_hub import login
+login(token="PASTE_YOUR_HUGGING_FACE_TOKEN_HERE")
+
+# Run this in the terminal cell provided in the notebook:
+!ngrok config add-authtoken PASTE_YOUR_NGROK_TOKEN_HERE
+```
+### Step 3: Run Setup Cells
+Execute the initial cells to install dependencies. Once the environment is ready, you must set up the database.
+
+**Run these commands** (either in a notebook cell starting with ! or in the Colab terminal):
+```python
+# 1. Create Database Tables
+!python manage.py makemigrations
+!python manage.py migrate
+
+# 2. Create Admin Account (Superuser)
+!python manage.py createsuperuser
+# You will be prompted to enter a Username, Email, and Password.
+```
+
+### Step 4: Run All Cells
+Once the database is set up:
+
+Click Runtime → Run all (or press Ctrl+F9).
+
+The notebook will automatically:
+
+- Install all remaining dependencies.
+- Download AI models (~10GB, takes 5–10 mins on first run).
+- Start the Django server.
+- Expose the app via ngrok.
+
+### Step 5: Access the Application
+Scroll to the bottom of the last running cell. You will see a public URL ending in .ngrok-free.app.
+
+App Link: Click the link to open the Tonify interface.
+
+Admin Panel: Add /admin/ to the end of the URL (e.g., https://xxxx.ngrok-free.app/admin/) and login with the superuser credentials you created in Step 3.
 
